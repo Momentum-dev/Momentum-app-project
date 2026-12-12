@@ -9,4 +9,4 @@ export const {
   signOut,
   refreshSession,
   isAuthenticated,
-} = auth; 
+} = auth;

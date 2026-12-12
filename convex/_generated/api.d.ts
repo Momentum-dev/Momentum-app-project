@@ -9,7 +9,9 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as otp from "../otp.js";
 import type * as streaks from "../streaks.js";
+import type * as users from "../users.js";
 
 import type {
   ApiFromModules,
@@ -19,7 +21,9 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  otp: typeof otp;
   streaks: typeof streaks;
+  users: typeof users;
 }>;
 
 /**

@@ -5,8 +5,12 @@ import { v } from "convex/values";
 export default defineSchema({
   // MEMBER 1: Authentication and users
   // Keep this empty for Convex Auth compatibility.
-  users: defineTable({}),
-
+ users: defineTable({
+    name: v.optional(v.string()),
+    email: v.optional(v.string()),
+    phone: v.optional(v.string()),
+    bio: v.optional(v.string()),
+  }),
   // MEMBER 2: Habits
   habits: defineTable({
     userId: v.id("users"),
