@@ -8,7 +8,11 @@
  * @module
  */
 
+import type * as analytics from "../analytics.js";
 import type * as auth from "../auth.js";
+import type * as crons from "../crons.js";
+import type * as notificationLogs from "../notificationLogs.js";
+import type * as reminders from "../reminders.js";
 import type * as streaks from "../streaks.js";
 
 import type {
@@ -18,7 +22,11 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  analytics: typeof analytics;
   auth: typeof auth;
+  crons: typeof crons;
+  notificationLogs: typeof notificationLogs;
+  reminders: typeof reminders;
   streaks: typeof streaks;
 }>;
 
