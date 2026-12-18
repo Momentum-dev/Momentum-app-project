@@ -79,4 +79,17 @@ export default defineSchema({
   })
     .index("by_userId", ["userId"])
     .index("by_reminderId", ["reminderId"]),
+  // MEMBER 3: Expo push notification tokens
+  pushTokens: defineTable({
+    userId: v.id("users"),
+    token: v.string(),
+    platform: v.union(
+      v.literal("ios"),
+      v.literal("android")
+    ),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_userId", ["userId"])
+    .index("by_token", ["token"]),
 });

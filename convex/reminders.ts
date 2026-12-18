@@ -3,13 +3,41 @@ import { query, mutation } from "./_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 
+const quietHoursValidator = v.object({
+  start: v.string(),
+  end: v.string(),
+});
+
+function validateTime(time: string) {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+    throw new Error("Time must use HH:mm format (00:00–23:59)");
+  }
+}
+
+function validateTimezone(timezone: string) {
+  try {
+    Intl.DateTimeFormat("en-US", { timeZone: timezone });
+  } catch {
+    throw new Error("Invalid timezone");
+  }
+}
+
+function validateQuietHours(
+  quietHours?: { start: string; end: string }
+) {
+  if (quietHours) {
+    validateTime(quietHours.start);
+    validateTime(quietHours.end);
+  }
+}
+
 // Get all reminders belonging to the logged-in user
 export const getReminders = query({
   args: {},
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
 
-    if (userId === null) {
+    if (!userId) {
       throw new Error("User not authenticated");
     }
 
@@ -20,26 +48,26 @@ export const getReminders = query({
   },
 });
 
-// Create a reminder for one of the user's habits
+// Create a reminder
 export const createReminder = mutation({
   args: {
     habitId: v.id("habits"),
     time: v.string(),
     timezone: v.string(),
     enabled: v.optional(v.boolean()),
-    quietHours: v.optional(
-      v.object({
-        start: v.string(),
-        end: v.string(),
-      })
-    ),
+    quietHours: v.optional(quietHoursValidator),
   },
+
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
 
-    if (userId === null) {
+    if (!userId) {
       throw new Error("User not authenticated");
     }
+
+    validateTime(args.time);
+    validateTimezone(args.timezone);
+    validateQuietHours(args.quietHours);
 
     const habit = await ctx.db.get(args.habitId);
 
@@ -59,6 +87,7 @@ export const createReminder = mutation({
 });
 
 // Update an existing reminder
+// Pass quietHours: null to remove quiet hours.
 export const updateReminder = mutation({
   args: {
     reminderId: v.id("reminders"),
@@ -66,17 +95,22 @@ export const updateReminder = mutation({
     timezone: v.string(),
     enabled: v.boolean(),
     quietHours: v.optional(
-      v.object({
-        start: v.string(),
-        end: v.string(),
-      })
+      v.union(quietHoursValidator, v.null())
     ),
   },
+
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
 
-    if (userId === null) {
+    if (!userId) {
       throw new Error("User not authenticated");
+    }
+
+    validateTime(args.time);
+    validateTimezone(args.timezone);
+
+    if (args.quietHours !== null) {
+      validateQuietHours(args.quietHours);
     }
 
     const reminder = await ctx.db.get(args.reminderId);
@@ -85,22 +119,14 @@ export const updateReminder = mutation({
       throw new Error("Reminder not found");
     }
 
-    const updates: {
-      time: string;
-      timezone: string;
-      enabled: boolean;
-      quietHours?: { start: string; end: string };
-    } = {
+    await ctx.db.patch(args.reminderId, {
       time: args.time,
       timezone: args.timezone,
       enabled: args.enabled,
-    };
-
-    if (args.quietHours !== undefined) {
-      updates.quietHours = args.quietHours;
-    }
-
-    await ctx.db.patch(args.reminderId, updates);
+      ...(args.quietHours !== undefined
+        ? { quietHours: args.quietHours ?? undefined }
+        : {}),
+    });
   },
 });
 
@@ -109,10 +135,11 @@ export const deleteReminder = mutation({
   args: {
     reminderId: v.id("reminders"),
   },
+
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
 
-    if (userId === null) {
+    if (!userId) {
       throw new Error("User not authenticated");
     }
 
@@ -132,10 +159,11 @@ export const snoozeReminder = mutation({
     reminderId: v.id("reminders"),
     snoozedUntil: v.number(),
   },
+
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
 
-    if (userId === null) {
+    if (!userId) {
       throw new Error("User not authenticated");
     }
 
