@@ -1,7 +1,9 @@
 
 import { query } from "./_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
+import type { Doc } from "./_generated/dataModel";
 
+// Get all check-ins belonging to the authenticated user.
 export const getCheckins = query({
   args: {},
   handler: async (ctx) => {
@@ -20,8 +22,8 @@ export const getCheckins = query({
   },
 });
 
-// Get consecutive completed days, including late check-ins.
-function getCompletedDays(checkins: any[]) {
+// Get unique completed days, including late check-ins.
+function getCompletedDays(checkins: Doc<"checkins">[]) {
   return Array.from(
     new Set(
       checkins
@@ -35,7 +37,7 @@ function getCompletedDays(checkins: any[]) {
   ).sort();
 }
 
-// Calculate the current streak.
+// Calculate the current consecutive streak.
 export const getCurrentStreak = query({
   args: {},
   handler: async (ctx) => {
@@ -110,9 +112,8 @@ export const getBestStreak = query({
           (currentDate.getTime() - previousDate.getTime()) /
           86400000;
 
-        currentStreak = difference === 1
-          ? currentStreak + 1
-          : 1;
+        currentStreak =
+          difference === 1 ? currentStreak + 1 : 1;
       }
 
       bestStreak = Math.max(bestStreak, currentStreak);
