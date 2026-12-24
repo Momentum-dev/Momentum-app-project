@@ -1,12 +1,16 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
-  StyleSheet,
+  Alert,
+  View,
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  StyleSheet,
 } from "react-native";
-
+import { useRouter } from "expo-router";
+import { useMutation } from "convex/react";
+import { useSignUpWithUsernamePassword } from "@convex-dev/auth/methods/username-password/react";
+import { api } from "../../../convex/_generated/api";
 function MiniEyeIcon({ visible }) {
   return (
     <View style={styles.eyeBox}>
@@ -20,21 +24,60 @@ function MiniEyeIcon({ visible }) {
   );
 }
 
-export default function Register({
-  onRegisterEmail,
-  onRegisterPhone,
-  onGoLogin,
-  onNotify,
-  submitting,
-}) {
-  const [regTab, setRegTab] = useState("email");
-  const [regName, setRegName] = useState("");
-  const [regEmail, setRegEmail] = useState("");
-  const [regPhone, setRegPhone] = useState("");
-  const [regPassword, setRegPassword] = useState("");
-  const [showRegPass, setShowRegPass] = useState(false);
-  const [agreedTerms, setAgreedTerms] = useState(false);
+  export default function Register() {
+  const router = useRouter();
 
+  const { signUp } = useSignUpWithUsernamePassword(api.auth);
+
+  const updateProfile = useMutation(api.users.updateProfile);
+
+const [submitting, setSubmitting] = useState(false);
+ const [regTab, setRegTab] = useState("email");
+const [regName, setRegName] = useState("");
+const [regEmail, setRegEmail] = useState("");
+const [regPhone, setRegPhone] = useState("");
+const [regPassword, setRegPassword] = useState("");
+const [showRegPass, setShowRegPass] = useState(false);
+const [agreedTerms, setAgreedTerms] = useState(false);
+
+  const onNotify = (message) => {
+    Alert.alert("Momentum", message);
+  };
+
+  const onRegisterEmail = async ({ name, email, password }) => {
+    try {
+      setSubmitting(true);
+console.log("Starting account creation...");
+      const result = await signUp({
+        username: email.trim().toLowerCase(),
+        password,
+      });
+   console.log("Sign-up result:", result);
+      if (result.status === "complete") {
+        await updateProfile({
+          name: name.trim(),
+        });
+
+        router.replace("/(tabs)");
+        return true;
+      }
+
+      return false;
+    } catch (error) {
+      onNotify(error.message || "Registration failed. Please try again.");
+      return false;
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const onGoLogin = () => {
+    router.replace("/(auth)/login");
+  };
+
+  const onRegisterPhone = () => {
+    onNotify("Phone registration is not configured yet. Please use email.");
+  };
   const handleSubmit = async () => {
     if (!agreedTerms) {
       onNotify?.("Please agree to the Terms of Service and Privacy Policy first.");
