@@ -1,4 +1,5 @@
 import { Tabs } from "expo-router";
+import { Text } from "react-native";
 
 export default function TabsLayout() {
   return (
@@ -25,7 +26,7 @@ export default function TabsLayout() {
         options={{
           title: "Home",
           tabBarLabel: "Home",
-          tabBarIcon: () => <TabIcon symbol="⌂" />,
+          tabBarIcon: ({ color }) => <TabIcon symbol="⌂" color={color} />,
         }}
       />
 
@@ -34,7 +35,7 @@ export default function TabsLayout() {
         options={{
           title: "Habits",
           tabBarLabel: "Habits",
-          tabBarIcon: () => <TabIcon symbol="✓" />,
+          tabBarIcon: ({ color }) => <TabIcon symbol="✓" color={color} />,
         }}
       />
 
@@ -43,7 +44,7 @@ export default function TabsLayout() {
         options={{
           title: "Check-ins",
           tabBarLabel: "Check-ins",
-          tabBarIcon: () => <TabIcon symbol="◷" />,
+          tabBarIcon: ({ color }) => <TabIcon symbol="◷" color={color} />,
         }}
       />
 
@@ -52,7 +53,16 @@ export default function TabsLayout() {
         options={{
           title: "Progress",
           tabBarLabel: "Progress",
-          tabBarIcon: () => <TabIcon symbol="↗" />,
+          tabBarIcon: ({ color }) => <TabIcon symbol="↗" color={color} />,
+        }}
+      />
+
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: "Profile",
+          tabBarLabel: "Profile",
+          tabBarIcon: ({ color }) => <TabIcon symbol="☺" color={color} />,
         }}
       />
 
@@ -61,24 +71,21 @@ export default function TabsLayout() {
         options={{
           title: "Reminders",
           tabBarLabel: "Reminders",
-          tabBarIcon: () => <TabIcon symbol="♧" />,
+          tabBarIcon: ({ color }) => <TabIcon symbol="♧" color={color} />,
         }}
+      />
+
+      <Tabs.Screen
+        name="notifications"
+        options={{ href: null }}
       />
     </Tabs>
   );
 }
 
-function TabIcon({ symbol }) {
+function TabIcon({ symbol, color }) {
   return (
-    <TextIcon symbol={symbol} />
-  );
-}
-
-import { Text } from "react-native";
-
-function TextIcon({ symbol }) {
-  return (
-    <Text style={{ fontSize: 22, fontWeight: "600" }}>
+    <Text style={{ fontSize: 22, fontWeight: "600", color }}>
       {symbol}
     </Text>
   );

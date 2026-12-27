@@ -58,7 +58,7 @@ console.log("Starting account creation...");
           name: name.trim(),
         });
 
-        router.replace("/(tabs)");
+        router.replace("/(auth)/Profile");
         return true;
       }
 

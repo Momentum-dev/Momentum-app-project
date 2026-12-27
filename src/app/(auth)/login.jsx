@@ -60,8 +60,15 @@ export default function Login() {
         password: loginPassword,
       });
 
+      console.log("Login result:", JSON.stringify(result));
       if (result.status === "complete") {
-        router.replace("/(tabs)");
+        router.replace("/(auth)/Profile");
+      } else {
+        onNotify(
+          result?.userError?.error ||
+            result?.error ||
+            "Login failed. Check terminal logs."
+        );
       }
     } catch (error) {
       onNotify(error.message || "Login failed. Please check your details.");
