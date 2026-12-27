@@ -1,6 +1,32 @@
+import { useConvexAuth, useQuery } from "convex/react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { api } from "../../../convex/_generated/api";
 
 export default function ProgressScreen() {
+  const { isAuthenticated, isLoading: isAuthLoading } = useConvexAuth();
+  const skip = isAuthLoading || !isAuthenticated;
+
+  const checkins = useQuery(api.streaks.getCheckins, skip ? "skip" : {});
+  const currentStreak = useQuery(
+    api.streaks.getCurrentStreak,
+    skip ? "skip" : {}
+  );
+  const bestStreak = useQuery(api.streaks.getBestStreak, skip ? "skip" : {});
+
+  const isLoading =
+    isAuthLoading ||
+    checkins === undefined ||
+    currentStreak === undefined ||
+    bestStreak === undefined;
+
+  const totalCount = checkins?.length ?? 0;
+  const completedCount =
+    checkins?.filter(
+      (c) => c.status === "completed" || c.status === "late"
+    ).length ?? 0;
+  const successRate =
+    totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
   return (
     <ScrollView style={styles.container}>
       <View style={styles.header}>
@@ -12,9 +38,13 @@ export default function ProgressScreen() {
 
       <View style={styles.mainCard}>
         <Text style={styles.mainLabel}>OVERALL SUCCESS RATE</Text>
-        <Text style={styles.mainNumber}>0%</Text>
+        <Text style={styles.mainNumber}>
+          {isLoading ? "—" : `${successRate}%`}
+        </Text>
         <Text style={styles.mainDescription}>
-          Your statistics will appear as you complete habits.
+          {totalCount > 0
+            ? `You have completed ${completedCount} of ${totalCount} check-ins.`
+            : "Your statistics will appear as you complete habits."}
         </Text>
       </View>
 
@@ -23,29 +53,38 @@ export default function ProgressScreen() {
       <View style={styles.statsCard}>
         <View style={styles.statRow}>
           <Text style={styles.statLabel}>Completed habits</Text>
-          <Text style={styles.statValue}>0</Text>
+          <Text style={styles.statValue}>
+            {isLoading ? "—" : completedCount}
+          </Text>
         </View>
 
         <View style={styles.divider} />
 
         <View style={styles.statRow}>
           <Text style={styles.statLabel}>Current streak</Text>
-          <Text style={styles.statValue}>0 days</Text>
+          <Text style={styles.statValue}>
+            {isLoading ? "—" : `${currentStreak} days`}
+          </Text>
         </View>
 
         <View style={styles.divider} />
 
         <View style={styles.statRow}>
-          <Text style={styles.statLabel}>Best time of day</Text>
-          <Text style={styles.statValue}>—</Text>
+          <Text style={styles.statLabel}>Best streak</Text>
+          <Text style={styles.statValue}>
+            {isLoading ? "—" : `${bestStreak} days`}
+          </Text>
         </View>
       </View>
 
       <View style={styles.emptyCard}>
-        <Text style={styles.emptyTitle}>Your journey starts here</Text>
+        <Text style={styles.emptyTitle}>
+          {currentStreak > 0 ? "Keep it going!" : "Your journey starts here"}
+        </Text>
         <Text style={styles.emptyText}>
-          Keep checking in. Your weekly reports and achievements
-          will become available as you build your habits.
+          {currentStreak > 0
+            ? `You're on a ${currentStreak}-day streak. Keep checking in to beat your best of ${bestStreak} days.`
+            : "Keep checking in. Your weekly reports and achievements will become available as you build your habits."}
         </Text>
       </View>
     </ScrollView>

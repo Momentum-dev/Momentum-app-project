@@ -56,7 +56,7 @@ export const getCurrentStreak = query({
     const completedDays = new Set(getCompletedDays(checkins));
 
     const today = new Date().toISOString().slice(0, 10);
-    const yesterdayDate = new Date('${today}T00:00:00.000Z' );
+    const yesterdayDate = new Date(`${today}T00:00:00.000Z` );
     yesterdayDate.setUTCDate(yesterdayDate.getUTCDate() - 1);
     const yesterday = yesterdayDate.toISOString().slice(0, 10);
 
@@ -69,7 +69,7 @@ export const getCurrentStreak = query({
     while (completedDays.has(currentDate)) {
       streak++;
 
-      const previousDate = new Date('${currentDate}T00:00:00.000Z');
+      const previousDate = new Date(`${currentDate}T00:00:00.000Z`);
       previousDate.setUTCDate(previousDate.getUTCDate() - 1);
       currentDate = previousDate.toISOString().slice(0, 10);
     }
@@ -102,7 +102,7 @@ export const getBestStreak = query({
     let previousDate: Date | null = null;
 
     for (const dateKey of completedDays) {
-      const currentDate = new Date('${dateKey}T00:00:00.000Z');
+      const currentDate = new Date(`${dateKey}T00:00:00.000Z`);
 
       if (previousDate === null) {
         currentStreak = 1;
